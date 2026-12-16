@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ROUTEX — Entregas inteligentes</title>
+    <meta name="description" content="Agrupe entregas compatíveis e otimize a sequência de destinos." />
+    <meta name="theme-color" content="#0B1F3A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ROUTEX" />
+    <style>
+      /* Tela de carregamento exibida antes do React montar (req. 5.2) */
+      #boot {
+        position: fixed; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 16px;
+        background: #0B1F3A; color: #fff;
+        font: 600 20px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        letter-spacing: 0.2em;
+      }
+      #boot img { width: 72px; height: 72px; }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="boot" role="status" aria-label="Carregando ROUTEX">
+        <img src="/favicon.svg" alt="" />
+        ROUTEX
+      </div>
+    </div>
+    <noscript>O ROUTEX precisa de JavaScript habilitado para funcionar.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
