@@ -11,7 +11,7 @@ Documento de referência: **ROUTEX MVP — Requisitos Técnicos e Funcionais —
 |---|---|---|
 | 1 — Fundação | Repositório, React/TS/Tailwind, Supabase, identidade visual, PWA | Concluída |
 | 2 — Pedidos e endereços | Cadastro individual/lote, geocodificação, GPS | **Em validação** (falta chave Google + Supabase) |
-| 3 — Motor de otimização | Matriz, agrupamento, capacidade, prazos, sequência, justificativas | Pendente |
+| 3 — Motor de otimização | Matriz, agrupamento, capacidade, prazos, sequência, justificativas | Em andamento (3.0 e 3.1 concluídas) |
 | 4 — Visualização | Mapa, cartões de viagem, navegação externa | Pendente |
 | 5 — Persistência | Histórico, configurações, autenticação, RLS | Pendente (schema pronto) |
 | 6 — Validação e publicação | Testes, Android/iOS, publicação | Pendente |
@@ -86,8 +86,33 @@ supabase/
 public/         Ícones e favicon do PWA
 ```
 
-O motor de otimização (Etapa 3) será um módulo independente em `src/engine/`, sem
-dependência de React nem do provedor de mapas (req. 4 e diretriz 2).
+O motor de otimização (Etapa 3) é um módulo independente em `src/engine/`, sem
+dependência de React, rede, Supabase nem do provedor de mapas (req. 4 e diretriz 2).
+Usa só inteiros: instantes em epoch (s), durações em segundos e distâncias em metros.
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `types.ts` | Contratos do motor, versão do algoritmo, limite de 24 pedidos por análise |
+| `input.ts` | Validação da entrada e limite inferior de viagens |
+| `time.ts` | "HH:MM" → instante absoluto: fuso do aparelho e virada da meia-noite |
+| `matrix.ts` | Pontos da matriz (endereços iguais compartilham ponto) e validação |
+| `feasibility.ts` | Simulação de viagens em sequência com retorno (regra R1) e objetivo lexicográfico |
+| `validate.ts` | Invariantes: nada perdido/duplicado, capacidade, R1 e cronograma recalculado |
+| `sequencing/exact.ts` | Ordem exata das paradas (até 10) por DP com rótulos de Pareto |
+| `sequencing/localSearch.ts` | Ordem heurística (2-opt e Or-opt) com orçamento fixo de avaliações |
+
+**Ordem das paradas.** Até 10 paradas, a ordem é a melhor possível *em relação à
+matriz de tempos usada*: a DP guarda, por (paradas visitadas, última parada), todos
+os rótulos não dominados (saída, atrasados, atraso total, distância) — o Held-Karp
+convencional, que guarda só o menor horário, perde soluções quando há prazos. Os
+testes comparam com a força bruta em 2.030 casos. Acima de 10 paradas, ou se a DP
+passar de 256 rótulos por estado ou 500.000 no total, a ordem é heurística e o
+resultado é marcado como `heuristic`, nunca como exato.
+
+Regra da meia-noite: um horário vale para a ocorrência mais cedo que seja posterior
+ao início da análise menos 6 h. Às 23:40, prazo 00:30 é amanhã; às 14:10, prazo
+14:00 é hoje (atraso real). A disponibilidade do cliente, quando há prazo, é a
+ocorrência mais tardia anterior ao prazo.
 
 ## Segurança
 
